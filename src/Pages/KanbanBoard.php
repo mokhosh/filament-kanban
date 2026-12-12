@@ -3,6 +3,7 @@
 namespace Mokhosh\FilamentKanban\Pages;
 
 use Filament\Pages\Page;
+use Filament\Support\Contracts\HasLabel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Mokhosh\FilamentKanban\Concerns\HasEditRecordModal;
@@ -36,6 +37,18 @@ class KanbanBoard extends Page
 
     protected function statuses(): Collection
     {
+        if (method_exists(static::$statusEnum, 'statuses')) {
+            return static::$statusEnum::statuses();
+        }
+
+        if (is_subclass_of(static::$statusEnum, HasLabel::class)) {
+            return collect(static::$statusEnum::cases())
+                ->map(fn (HasLabel $case) => [
+                    'id' => $case->value ?? $case->name,
+                    'title' => $case->getLabel() ?? $case->name,
+                ]);
+        }
+
         return static::$statusEnum::statuses();
     }
 
