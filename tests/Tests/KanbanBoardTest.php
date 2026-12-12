@@ -4,6 +4,7 @@ use Mokhosh\FilamentKanban\Tests\Enums\TaskStatus;
 use Mokhosh\FilamentKanban\Tests\Models\Task;
 use Mokhosh\FilamentKanban\Tests\Pages\TestBoard;
 use Mokhosh\FilamentKanban\Tests\Pages\TestBoardWithCustomViews;
+use Mokhosh\FilamentKanban\Tests\Pages\TestBoardWithLabelledStatus;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Livewire\livewire;
@@ -26,6 +27,12 @@ it('loads statuses', function () {
     actingAs($this->admin)
         ->get(TestBoard::getUrl())
         ->assertSeeInOrder($statuses);
+});
+
+it('loads statuses from a HasLabel enum without the IsKanbanStatus trait', function () {
+    actingAs($this->admin)
+        ->get(TestBoardWithLabelledStatus::getUrl())
+        ->assertSeeInOrder(['To do', 'In progress', 'Completed']);
 });
 
 it('loads records', function () {
